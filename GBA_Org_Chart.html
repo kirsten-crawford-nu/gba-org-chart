@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GBA Org Chart</title>
+<style>
+  :root {
+    --purple-bg: #EEEDFE; --purple-fg: #3C3489;
+    --teal-bg: #E1F5EE;   --teal-fg: #085041;
+    --blue-bg: #E6F1FB;   --blue-fg: #0C447C;
+    --coral-bg: #FAECE7;  --coral-fg: #712B13;
+    --amber-bg: #FAEEDA;  --amber-fg: #633806;
+    --pink-bg: #FBEAF0;   --pink-fg: #72243E;
+    --grey-bg: #F1EFE8;   --grey-fg: #444441;
+    --bg: #ffffff;
+    --bg2: #f9f9f8;
+    --bg3: #f2f1ef;
+    --border: #e5e3df;
+    --border2: #d4d2ce;
+    --text: #1a1a18;
+    --text2: #5c5b58;
+    --text3: #9b9a97;
+    --info: #0C447C;
+    --info-bg: #EDF4FB;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg2); color: var(--text); min-height: 100vh; }
+  
+  #header { background: var(--bg); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 10; }
+  #header .logo { width: 28px; height: 28px; background: var(--purple-bg); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--purple-fg); }
+  #header h1 { font-size: 15px; font-weight: 600; color: var(--text); }
+  #header .subtitle { font-size: 12px; color: var(--text3); margin-left: auto; }
+
+  #app { max-width: 900px; margin: 0 auto; padding: 24px 20px; }
+
+  .topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem; min-height: 32px; }
+  .back-btn { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--text2); cursor: pointer; padding: 5px 12px; border: 1px solid var(--border); border-radius: 20px; background: var(--bg); transition: all 0.15s; }
+  .back-btn:hover { background: var(--bg3); border-color: var(--border2); }
+  .breadcrumb { font-size: 13px; color: var(--text3); }
+  .breadcrumb span { color: var(--text); font-weight: 500; }
+
+  .section-title { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.75rem; }
+
+  /* Level 1 */
+  .gm-wrap { max-width: 300px; margin: 0 auto 4px; }
+  .gm-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; display: flex; align-items: center; gap: 12px; }
+  .connector { display: flex; justify-content: center; margin: 3px 0; }
+  .connector-line { width: 1px; height: 18px; background: var(--border2); }
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+  .person-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 12px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; cursor: default; transition: all 0.15s; }
+  .person-card.clickable { cursor: pointer; }
+  .person-card.clickable:hover { border-color: var(--info); background: var(--info-bg); }
+  .drill-hint { font-size: 10px; color: var(--info); margin-top: 2px; }
+  .pname { font-size: 13px; font-weight: 500; color: var(--text); line-height: 1.3; }
+  .ptitle { font-size: 11px; color: var(--text2); line-height: 1.3; }
+
+  .squad-divider { padding-top: 1.25rem; border-top: 1px solid var(--border); margin-top: 0.5rem; }
+
+  /* Avatars */
+  .av { border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 500; flex-shrink: 0; }
+  .av-lg { width: 48px; height: 48px; font-size: 14px; }
+  .av-md { width: 40px; height: 40px; font-size: 12px; }
+  .av-sm { width: 32px; height: 32px; font-size: 11px; }
+  .av-pu { background: var(--purple-bg); color: var(--purple-fg); }
+  .av-te { background: var(--teal-bg); color: var(--teal-fg); }
+  .av-bl { background: var(--blue-bg); color: var(--blue-fg); }
+  .av-co { background: var(--coral-bg); color: var(--coral-fg); }
+  .av-am { background: var(--amber-bg); color: var(--amber-fg); }
+  .av-pk { background: var(--pink-bg); color: var(--pink-fg); }
+  .av-gr { background: var(--grey-bg); color: var(--grey-fg); }
+
+  /* Level 2 */
+  .search-wrap { display: flex; gap: 8px; margin-bottom: 1.25rem; }
+  .search-wrap input { flex: 1; font-size: 14px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); color: var(--text); outline: none; }
+  .search-wrap input:focus { border-color: var(--border2); }
+  .search-wrap button { font-size: 13px; padding: 8px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); color: var(--text2); cursor: pointer; }
+  .search-wrap button:hover { background: var(--bg3); }
+  .people-list { display: flex; flex-direction: column; gap: 6px; }
+  .list-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); }
+  .list-item .ni { flex: 1; min-width: 0; }
+  .list-item .nn { font-size: 13px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list-item .nt { font-size: 11px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Level 3 */
+  .nav-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.25rem; }
+  .nav-tab { font-size: 13px; padding: 5px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg); color: var(--text2); cursor: pointer; transition: all 0.15s; }
+  .nav-tab:hover { background: var(--bg3); }
+  .nav-tab.active { background: var(--bg3); color: var(--text); border-color: var(--border2); font-weight: 500; }
+  .squad-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 10px; }
+  .squad-name { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .squad-roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .role-block { background: var(--bg2); border-radius: var(--radius-sm); padding: 8px 10px; }
+  .role-label { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; }
+  .role-name { font-size: 12px; color: var(--text); font-weight: 500; line-height: 1.3; }
+
+  .empty { font-size: 14px; color: var(--text2); padding: 1.5rem 0; text-align: center; }
+  .placeholder { font-size: 12px; color: var(--text3); font-style: italic; }
+
+  /* Update note */
+  .update-note { font-size: 11px; color: var(--text3); background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; margin-top: 1.5rem; }
+  .update-note strong { color: var(--text2); }
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div class="logo">Nu</div>
+  <h1>GBA Org Chart</h1>
+  <div class="subtitle">Last updated: May 2025</div>
+</div>
+
+<div id="app"></div>
+
+<script>
+const COMMITTEE = [
+  {name:"Maristela Calazans", title:"General Manager of Products", color:"av-te", fn:"Product"},
+  {name:"Bruno Gusmao", title:"Engineering Senior Director", color:"av-bl", fn:"Engineering"},
+  {name:"Sofi Hernandez", title:"Product Director", color:"av-co", fn:"Product Ops"},
+  {name:"Beatriz Aiex", title:"Business Analytics Director", color:"av-am", fn:"Analytics"},
+  {name:"Cristina Luckner", title:"Design Senior Manager", color:"av-pk", fn:"Design"},
+  {name:"Kirsten Crawford", title:"Chief of Staff", color:"av-gr", fn:null}
+];
+
+const FUNCTIONS = {
+  "Product": { color:"av-te", members:[
+    {name:"Luan Fleck", title:"Product Management Senior Manager"},
+    {name:"Mariana Hiromi", title:"Product Management Manager III"},
+    {name:"Martina Lubrano", title:"Product Management Senior Manager"},
+    {name:"Joao Maggiotto", title:"Product Management Senior Manager"},
+    {name:"Gabriela Mozas", title:"Product Management Manager III"},
+    {name:"Pawan Murthy", title:"Product Manager II"},
+    {name:"Tonatiuh Ortiz", title:"Staff Product Manager"},
+    {name:"Kira Speer", title:"Staff Product Manager"}
+  ]},
+  "Engineering": { color:"av-bl", members:[
+    {name:"Alexandre Barbosa", title:"Engineering Director"},
+    {name:"Pedro Belfort", title:"Staff Software Engineer"},
+    {name:"Saulo Brust", title:"Principal Software Engineer"},
+    {name:"João Delboni", title:"Senior Staff Software Engineer"},
+    {name:"David Reis", title:"Engineering Director"},
+    {name:"Harley Gomes", title:"Engineering Senior Manager"},
+    {name:"Marcos Simoes", title:"Engineering Senior Manager"},
+    {name:"Vitória Sanches", title:"Engineering Manager III"},
+    {name:"João Zanuto", title:"Analytics Engineering Manager III"}
+  ]},
+  "Analytics": { color:"av-am", members:[
+    {name:"Henrique Cheib", title:"Business Analytics Senior Manager"},
+    {name:"Giovana Costa", title:"Business Analytics Manager III"},
+    {name:"Fabio Fabris", title:"Data Science Manager III"},
+    {name:"Mateus Santos", title:"Business Analytics Manager III"},
+    {name:"Pedro Trindade", title:"Business Analytics Manager III"}
+  ]},
+  "Product Ops": { color:"av-co", members:[
+    {name:"Marcelo Ajzen", title:"Product Operations Senior Manager"},
+    {name:"Giovana Andrade", title:"Lead BCO"},
+    {name:"Manuel Duque", title:"Product Operations II"},
+    {name:"Jose Fagnani", title:"Product Operations II"},
+    {name:"Bruno Freire", title:"Staff Product Operations"},
+    {name:"Tácio Lobo", title:"Product Operations Senior Manager"},
+    {name:"Rafael Loureiro", title:"Product Operations Senior Manager"},
+    {name:"Vanessa Takami", title:"Senior BCO"},
+    {name:"Magali Trossero", title:"Lead Product Operations"}
+  ]},
+  "Design": { color:"av-pk", members:[
+    {name:"Tutz Dias", title:"Design Manager II"},
+    {name:"Carla Garcia", title:"Lead Designer"},
+    {name:"Daniel Kaihara", title:"Research Manager III"},
+    {name:"Francisco Martinez", title:"Design Manager III"},
+    {name:"Camila Moraes", title:"Lead Designer"},
+    {name:"Felipe Victor", title:"Staff Designer"}
+  ]}
+};
+
+const SQUAD_GROUPS = [
+  {
+    group:"Transfer Out",
+    mission:"Manage the end to end experience of transferring money across all geos and related features.",
+    crossLeads:[{label:"Product",name:"Mariana Hiromi"},{label:"Engineering",name:"Rodrigo Medeiros"},{label:"Design",name:"Tutz Dias"},{label:"Business Analytics",name:"Giovana Costa"}],
+    packs:[
+      {name:"Transfer Out BR", roles:[{label:"PM",name:"Gabriel Souza"},{label:"TM",name:"Aline Freire"}]},
+      {name:"Transfer Out MX / CO", roles:[{label:"PM",name:"Diego Santamaria"},{label:"TM",name:"Nohora Nieto"}]},
+      {name:"Trust", roles:[{label:"PM",name:"Joana Lourenco"},{label:"TM",name:"Eduardo Pereira"}]},
+      {name:"Transfer Out Global", roles:[{label:"PM",name:"Gustavo Nogueira"},{label:"TM",name:"Rodrigo Medeiros"}]}
+    ]
+  },
+  {
+    group:"Money In",
+    mission:"Manage the end to end experience of funding the account throughout different rails and journeys across all geos.",
+    crossLeads:[{label:"Product",name:"Gabriela Mozas"},{label:"Engineering",name:"Felipe Guimarães"},{label:"Design",name:"Paco Martinez"},{label:"Business Analytics",name:"Jose Oliveira"}],
+    packs:[
+      {name:"Identifiers", roles:[{label:"PM",name:"Juan Lloreda"},{label:"TM",name:"Leonardo Delfino"}]},
+      {name:"Core & Self-In", roles:[{label:"PM",name:"Luiz Varasquim"},{label:"TM",name:"André Sato"}]},
+      {name:"From Others", roles:[{label:"PM",name:"Andrea Jimenez"},{label:"TM",name:"Leonardo Delfino"}]},
+      {name:"CICO", roles:[{label:"PM",name:"Andrea Jimenez"},{label:"TM",name:"Felipe Guimarães"}]}
+    ]
+  },
+  {
+    group:"Money Boxes & Account Exp",
+    mission:"Empowering customers to manage funds for today's needs and tomorrow's dreams, establishing Nu as their primary financial partner.",
+    crossLeads:[{label:"Product",name:"Clarice Tambelli"},{label:"Engineering",name:"Vitória Sanches"},{label:"Design",name:"Paco Martinez"},{label:"Business Analytics",name:"Mateus Santos"}],
+    packs:[
+      {name:"Global Account Dashboard", roles:[{label:"PM",name:"Renato Machado"}]},
+      {name:"Money Box PLAT", roles:[{label:"PM",name:"Clarice Tambelli"}]},
+      {name:"Money Box Core Experience", roles:[{label:"PM",name:"Julia Amaral"}]},
+      {name:"Money Box Use Case", roles:[{label:"PM",name:"Juan Oliveira"}]}
+    ]
+  },
+  {
+    group:"Assistant",
+    mission:"Responsible for commitments management and cash flow management aiming to liberate customers from the burden of managing day to day finances.",
+    crossLeads:[{label:"Product",name:"TBD"},{label:"Engineering",name:"Marcio Guedes"},{label:"Design",name:"Tutz Dias"},{label:"Business Analytics",name:"Pedro Trindade"}],
+    packs:[
+      {name:"Bill Capture", roles:[{label:"PM",name:"Caio Freitas"},{label:"TM",name:"Helena Zanini"}]},
+      {name:"Assistant Platforms", roles:[{label:"PM",name:"Rebeka Gomes"},{label:"TM",name:"Katherine Pilon"}]},
+      {name:"Commitments Management", roles:[{label:"PM",name:"Felipe Begni"},{label:"TM",name:"Alejandro Rodriguez"}]},
+      {name:"Payments Experience", roles:[{label:"PM",name:"Louis Cota"},{label:"TM",name:"Luis Santana"}]}
+    ]
+  },
+  {
+    group:"Payments",
+    mission:"Build world-class payment solutions (purchases, bill payments, top ups, cash movements, CICO) to enable customers to concentrate their commitments in Nu.",
+    crossLeads:[{label:"Product",name:"Rafael Loureiro"},{label:"Engineering",name:"Eduardo Colabardini"},{label:"Business Analytics",name:"Marina Arbex"}],
+    packs:[
+      {name:"Debit", roles:[{label:"Prod Leads",name:"Débora S. / Antonio S."},{label:"Eng Leads",name:"Hermano L. / Jonathas G."}]},
+      {name:"Cash-In / Cash-Out", roles:[{label:"PM",name:"Nicolás F."},{label:"Eng Lead",name:"Francisco S."}]},
+      {name:"Paymabills", roles:[{label:"PM",name:"João R."},{label:"Eng Lead",name:"Carlos A."}]}
+    ]
+  },
+  {
+    group:"Core Infrastructure",
+    mission:"Build global platforms to enable accounts in all geos with scalable authorization of transactions, yield calculations, deposits life cycle, and contracts management.",
+    crossLeads:[{label:"Product",name:"Martina Lubrano"},{label:"Engineering",name:"Harley Gomes"},{label:"Business Analytics",name:"Flavia Trovão"}],
+    packs:[
+      {name:"Deposits", roles:[{label:"PM",name:"Marina Pereira"},{label:"Eng Lead",name:"Cassio Moreira"}]},
+      {name:"Authorization", roles:[{label:"PM",name:"Bruno Cupertino"},{label:"Eng Lead",name:"Alessandro Grammelsbacher"}]},
+      {name:"Groups and Contacts", roles:[{label:"PM",name:"Bruno Souza"},{label:"Eng Lead",name:"Paulo Leite"}]},
+      {name:"Bank Account Manager", roles:[{label:"PM",name:"Bruno Cupertino"},{label:"Eng Lead",name:"Paulo Leite"}]},
+      {name:"Offer Management", roles:[{label:"PM",name:"Luísa Andreoli"},{label:"Eng Lead",name:"Harley Gomes"}]}
+    ]
+  },
+  {
+    group:"Transfers Infrastructure",
+    mission:"Drive world class reliable rails across geos and empower all products to move money with Nu.",
+    crossLeads:[{label:"Product",name:"Marcelo Ajzen"},{label:"Engineering",name:"Ulises Figueroa"},{label:"Business Analytics",name:"Flavia Trovão"}],
+    packs:[
+      {name:"BR Rails", roles:[{label:"PM",name:"Marina Pereira"},{label:"Eng Lead",name:"Jere Reis"}]},
+      {name:"MX Rails", roles:[{label:"PM",name:"Maria Suarez (Lupita)"},{label:"Eng Lead",name:"Miguel Ojeda"}]},
+      {name:"CO / US Rails", roles:[{label:"PM",name:"Manuel Duque"},{label:"Eng Lead",name:"Jere Reis"}]},
+      {name:"Global Rails", roles:[{label:"PM",name:"Marina Pereira"},{label:"Eng Lead",name:"Jere Reis"}]}
+    ]
+  },
+  {
+    group:"GBA Factory",
+    mission:"Promote internationalization expansion for Bank Account.",
+    crossLeads:[{label:"Product",name:"Kira Speer"},{label:"Engineering",name:"Marcos Simoes"},{label:"Product Operations",name:"Bruno Freire"},{label:"Business Analytics",name:"Daniela Mendonça"}],
+    packs:[]
+  },
+  {
+    group:"Remittances",
+    mission:"Responsible for the global cross-border transfers product – enabling customers in all Nu markets to send and receive international money transfers.",
+    crossLeads:[{label:"Product",name:"Luan Fleck"},{label:"Engineering",name:"Agustin Gimeno"},{label:"Business Analytics",name:"Pedro Trindade"}],
+    packs:[
+      {name:"MCA", roles:[{label:"PM",name:"Thais Canina"},{label:"Eng",name:"Flavio Alves"}]},
+      {name:"On & Off Ramp", roles:[{label:"PM",name:"Sarah Philippi"},{label:"Eng",name:"Jonas Borges"}]},
+      {name:"Core", roles:[{label:"PM",name:"Sarah Philippi"},{label:"Eng",name:"Ernane So"}]},
+      {name:"Frontliners", roles:[{label:"PM",name:"Debora Senra"},{label:"Eng",name:"Jean Jonatas"}]},
+      {name:"Defense", roles:[{label:"PM",name:"Debora Senra"},{label:"Eng",name:"Arthur Andrade"}]}
+    ]
+  }
+];
+
+let state = { screen:"l1", fn:null, squadGroup:"Transfer Out", searchQ:"" };
+
+function initials(n){ return n.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase(); }
+function setState(s){ state={...state,...s}; renderApp(); }
+
+function renderApp(){
+  document.getElementById('app').innerHTML =
+    state.screen==='l1' ? renderL1() :
+    state.screen==='l2' ? renderL2() :
+    renderSquad();
+}
+
+function renderL1(){
+  let h = ``;
+
+  // GM card
+  h += `<div class="gm-wrap">
+    <div class="gm-card">
+      <div class="av av-lg av-pu">LM</div>
+      <div>
+        <div style="font-size:14px;font-weight:600;color:var(--text)">Laura Marino-Schrier</div>
+        <div style="font-size:11px;color:var(--text2)">General Manager, Global Bank Accounts</div>
+      </div>
+    </div>
+  </div>`;
+
+  h += `<div class="connector"><div class="connector-line"></div></div>`;
+  h += `<div class="section-title">GBA Committee</div>`;
+  h += `<div class="cards-grid">`;
+  COMMITTEE.forEach(p => {
+    const clickable = !!p.fn;
+    h += `<div class="person-card${clickable?' clickable':''}" ${clickable?`onclick="setState({screen:'l2',fn:'${p.fn}',searchQ:''})"`:''}>
+      <div class="av av-md ${p.color}">${initials(p.name)}</div>
+      <div class="pname">${p.name}</div>
+      <div class="ptitle">${p.title}</div>
+      ${clickable?`<div class="drill-hint">View team →</div>`:''}
+    </div>`;
+  });
+  h += `</div>`;
+
+  // Squad section
+  h += `<div class="squad-divider">
+    <div class="section-title">Squad leadership</div>
+    <div class="nav-tabs">`;
+  SQUAD_GROUPS.forEach(g => {
+    h += `<button class="nav-tab" onclick="setState({screen:'squad',squadGroup:'${g.group}'})">${g.group}</button>`;
+  });
+  h += `</div></div>`;
+
+  h += `<div class="update-note"><strong>How to update:</strong> Open this file in a text editor and find the <code>COMMITTEE</code>, <code>FUNCTIONS</code>, or <code>SQUAD_GROUPS</code> data objects near the top of the &lt;script&gt; block. Edit names, titles, or roles directly and save.</div>`;
+  return h;
+}
+
+function renderL2(){
+  const fn = FUNCTIONS[state.fn];
+  const lead = COMMITTEE.find(c => c.fn === state.fn);
+  const q = state.searchQ.toLowerCase();
+
+  let h = `<div class="topbar">
+    <button class="back-btn" onclick="setState({screen:'l1',searchQ:''})">← Back</button>
+    <div class="breadcrumb">GBA Leadership → <span>${state.fn}</span></div>
+  </div>`;
+
+  h += `<div class="search-wrap">
+    <input type="text" placeholder="Search name or title..." value="${state.searchQ.replace(/"/g,'&quot;')}" oninput="setState({searchQ:this.value})">
+    <button onclick="setState({searchQ:''})">Clear</button>
+  </div>`;
+
+  if(lead){
+    h += `<div class="section-title">${state.fn} lead</div>
+    <div style="margin-bottom:1rem">
+      <div class="list-item">
+        <div class="av av-sm ${fn.color}">${initials(lead.name)}</div>
+        <div class="ni"><div class="nn">${lead.name}</div><div class="nt">${lead.title}</div></div>
+      </div>
+    </div>`;
+  }
+
+  h += `<div class="section-title">Team</div><div class="people-list">`;
+  const members = fn.members.filter(m => !q || m.name.toLowerCase().includes(q) || m.title.toLowerCase().includes(q));
+  if(members.length){
+    members.forEach(m => {
+      h += `<div class="list-item">
+        <div class="av av-sm ${fn.color}">${initials(m.name)}</div>
+        <div class="ni"><div class="nn">${m.name}</div><div class="nt">${m.title}</div></div>
+      </div>`;
+    });
+  } else {
+    h += `<div class="empty">No results for "${state.searchQ}"</div>`;
+  }
+  h += `</div>`;
+  return h;
+}
+
+function renderSquad(){
+  let h = `<div class="topbar">
+    <button class="back-btn" onclick="setState({screen:'l1',searchQ:''})">← Back</button>
+    <div class="breadcrumb">Squad Leadership → <span>${state.squadGroup}</span></div>
+  </div>`;
+
+  h += `<div class="nav-tabs">`;
+  SQUAD_GROUPS.forEach(g => {
+    h += `<button class="nav-tab${g.group===state.squadGroup?' active':''}" onclick="setState({squadGroup:'${g.group}'})">${g.group}</button>`;
+  });
+  h += `</div>`;
+
+  const grp = SQUAD_GROUPS.find(g => g.group === state.squadGroup);
+  if(grp){
+    // Mission statement
+    if(grp.mission){
+      h += `<div style="font-size:13px;color:var(--text2);margin-bottom:1.25rem;padding:10px 14px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);line-height:1.5">${grp.mission}</div>`;
+    }
+
+    // Cross Squad Leads
+    h += `<div class="section-title">Cross Squad Leadership</div>`;
+    h += `<div class="squad-card" style="margin-bottom:1.25rem">
+      <div class="squad-roles">`;
+    grp.crossLeads.forEach(r => {
+      h += `<div class="role-block">
+        <div class="role-label">${r.label}</div>
+        <div class="role-name">${r.name}</div>
+      </div>`;
+    });
+    h += `</div></div>`;
+
+    // Packs
+    if(grp.packs && grp.packs.length > 0){
+      h += `<div class="section-title">Packs</div>`;
+      grp.packs.forEach(pk => {
+        h += `<div class="squad-card">
+          <div class="squad-name">${pk.name}</div>
+          <div class="squad-roles">`;
+        pk.roles.forEach(r => {
+          h += `<div class="role-block">
+            <div class="role-label">${r.label}</div>
+            <div class="role-name">${r.name}</div>
+          </div>`;
+        });
+        h += `</div></div>`;
+      });
+    }
+  }
+  return h;
+}
+
+renderApp();
+</script>
+</body>
+</html>
